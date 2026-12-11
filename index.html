@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Director Compás</title>
+<meta name="claude:search" content="Juego de terror escolar en primera persona que funciona en el navegador a pantalla completa. Tras una introducción a tiza, recorres de noche una escuela de dos plantas con aulas, biblioteca, patio, azotea e invernadero; abres puertas, usas objetos y resuelves problemas de matemáticas en diez cuadernos mientras huyes de un director con piernas de compás y otros siete personajes. Sonido 3D, varios finales y logros, con gráficos retro de raycasting al estilo de los laberintos 3D de los 90.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<section id="menu">
+ <div class="side">
+  <div id="pMain">
+   <h1>El Director Compás</h1>
+   <p class="sub">Diez cuadernos. Dos plantas. Y alguien que corrige con mano dura.</p>
+   <nav class="items">
+    <button id="bPlay">Jugar</button>
+    <button id="bHist">Historia</button>
+    <button data-p="pHow">Cómo se juega</button>
+    <button data-p="pCast">Personajes</button>
+    <button data-p="pLog">Logros</button>
+    <button data-p="pOpt">Opciones</button>
+    <button data-p="pRec">Récords</button>
+   </nav>
+   <p class="carga">Con auriculares se oye de dónde viene cada sonido.</p>
+  </div>
+  <div id="pHow" class="panel" hidden>
+   <h2>Cómo se juega</h2>
+   <ul>
+    <li>Encuentra los <b>10 cuadernos rojos</b>: 7 en la planta baja y 3 en la planta alta. Cada uno tiene <b>3 problemas</b> de 12 segundos.</li>
+    <li>Al abrir el primero se despierta el <b>Director</b>. Te <b>ve</b> si estás a la vista y <b>oye</b> puertas, carreras y errores. Puede subir y bajar escaleras.</li>
+    <li>Las <b>escaleras</b> están al final del pasillo oeste y del pasillo este. Choca con ellas o pulsa <kbd>Espacio</kbd>.</li>
+    <li>Lleva hasta <b>3 objetos</b> y úsalos con <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>: goma, barrita, chicle, zapatillas y la llave del gimnasio. Las máquinas de chuches dan barritas.</li>
+    <li>Con los 10 cuadernos se abren las dos <b>SALIDAS</b> de la planta baja. El final depende de tus errores.</li>
+   </ul>
+   <p><kbd>W A S D</kbd> moverse · ratón o <kbd>Q</kbd> <kbd>E</kbd> girar · <kbd>Mayús</kbd> correr · <kbd>Espacio</kbd> usar · <kbd>M</kbd> mapa · <kbd>F</kbd> pantalla completa · <kbd>Esc</kbd> pausa</p>
+   <button class="back">Volver</button>
+  </div>
+  <div id="pCast" class="panel" hidden><h2>Personajes</h2><div class="cast" id="cast"></div><button class="back">Volver</button></div>
+  <div id="pLog" class="panel" hidden><h2>Logros</h2><p id="logCuenta"></p><ul class="logros" id="logros"></ul><button class="back">Volver</button></div>
+  <div id="pOpt" class="panel" hidden>
+   <h2>Opciones</h2>
+   <div class="row"><label for="oSens">Sensibilidad</label><input type="range" id="oSens" min="0.4" max="2.5" step="0.1"></div>
+   <div class="row"><label for="oVol">Volumen</label><input type="range" id="oVol" min="0" max="1" step="0.05"></div>
+   <div class="row"><label for="oMus">Música</label><input type="range" id="oMus" min="0" max="1" step="0.05"></div>
+   <div class="row"><label>Dificultad</label><span class="seg" id="oDif"><button data-v="1">Normal</button><button data-v="1.3">Pesadilla</button></span></div>
+   <div class="row"><label>Gráficos</label><span class="seg" id="oCal"><button data-v="0">Normal</button><button data-v="1">Alta calidad</button></span></div>
+   <div class="row"><label>Pantalla completa</label><span class="seg" id="oFs"><button data-v="1">Sí</button><button data-v="0">No</button></span></div>
+   <button class="back">Volver</button>
+  </div>
+  <div id="pRec" class="panel" hidden><h2>Récords</h2><p id="recTxt"></p><button class="back">Volver</button></div>
+ </div>
+ <div class="art" aria-hidden="true">
+  <svg viewBox="0 0 600 520">
+   <circle class="chalk thin" cx="500" cy="80" r="34"/><path class="chalk thin" d="M486 60a30 30 0 0 0 10 50"/>
+   <g class="chalk thin"><path d="M60 40l4 8M210 70l3 6M380 30l4 7M560 170l3 6M120 120l3 5"/></g>
+   <path class="chalk" d="M40 470V250h170V170l90-70 90 70v80h170v220"/>
+   <path class="chalk" d="M210 250v220M390 250v220M20 470h560"/>
+   <circle class="chalk" cx="300" cy="170" r="30"/><path class="chalk" d="M300 170v-20M300 170l13 8"/>
+   <g class="chalk thin">
+    <rect x="70" y="280" width="40" height="50"/><rect x="140" y="280" width="40" height="50"/><rect x="70" y="370" width="40" height="50"/><rect x="140" y="370" width="40" height="50"/>
+    <rect x="420" y="280" width="40" height="50"/><rect x="490" y="370" width="40" height="50"/><rect x="420" y="370" width="40" height="50"/>
+    <path d="M262 470v-70a38 38 0 0 1 76 0v70M300 400v70"/>
+   </g>
+   <rect x="482" y="272" width="56" height="66" fill="#f2d675" opacity=".9"/>
+   <g fill="#0d1411"><path d="M496 338l8-40h12l8 40z"/><ellipse cx="510" cy="292" rx="9" ry="10"/><path d="M496 282l14-6 14 6-14 5z"/></g>
+   <circle class="eyes" cx="506" cy="292" r="2"/><circle class="eyes" cx="514" cy="292" r="2"/>
+   <path class="chalk" d="M478 268h64v74h-64z"/>
+   <g class="chalk thin"><path d="M250 100h100M300 100V60l26 10-26 10"/></g>
+   <text x="300" y="242" text-anchor="middle" fill="#ecebe1" opacity=".8" font-family="Special Elite" font-size="20">ESCUELA Nº 7</text>
+  </svg>
+ </div>
+</section>
+
+<section id="intro" hidden>
+ <div id="introCard">
+  <svg id="introD" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <h2 id="introT"></h2><p id="introP"></p>
+  <button class="back" id="introSig">Siguiente</button> <button class="back ghost" id="introSaltar">Saltar</button>
+  <div id="introN"></div>
+ </div>
+</section>
+
+<section id="game" hidden>
+ <canvas id="scr" aria-label="Vista de la escuela"></canvas>
+ <canvas id="hc"></canvas>
+ <div class="hud">
+  <div class="tl"><span>Cuadernos <b id="hb">0/10</b></span><span>Errores <b id="he">0</b></span><span id="hp">Planta baja</span></div>
+  <div class="tr"><span id="ht">0:00</span><button class="hbtn" id="bMap">Mapa</button><button class="hbtn" id="bFs" aria-label="Pantalla completa">⛶</button><button class="hbtn" id="bPause" aria-label="Pausa">II</button></div>
+  <div class="bl"><span>Aliento</span><span class="bar"><i id="hs"></i></span></div>
+  <div class="inv" id="inv"></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="room" id="room"></div>
+  <div class="msg" id="msg"></div>
+  <div class="pad">
+   <div class="grp">
+    <span></span><button data-k="KeyW" aria-label="Avanzar">▲</button><span></span>
+    <button data-k="KeyQ" aria-label="Girar a la izquierda">◀</button><button data-k="KeyS" aria-label="Retroceder">▼</button><button data-k="KeyE" aria-label="Girar a la derecha">▶</button>
+   </div>
+   <div class="rt"><button data-k="Space">Usar</button><button data-k="ShiftLeft">Correr</button></div>
+  </div>
+ </div>
+ <div class="ov dim" id="pause" hidden><div class="card">
+  <h2>Pausa</h2><p>El Director también espera.</p>
+  <button class="back" id="bResume">Continuar</button><button class="back" id="bQuit">Menú principal</button>
+ </div></div>
+ <div class="ov" id="quiz" hidden><form class="paper" id="qf" autocomplete="off">
+  <h3 id="qh"></h3><div class="q" id="qq"></div>
+  <input id="ans" inputmode="numeric" aria-label="Respuesta"><button>Entregar</button>
+  <div class="tbar"><i id="qt"></i></div><div class="marks" id="qm"></div>
+ </form></div>
+ <div class="ov dim" id="end" hidden><div class="card">
+  <h2 id="eh"></h2><p id="ep"></p><p class="stats" id="eStats"></p><ul id="eLog"></ul>
+  <button class="back" id="again">Jugar otra vez</button><button class="back" id="bQuit2">Menú principal</button>
+ </div></div>
+</section>
+<div id="toast" aria-live="polite"><small>Logro desbloqueado</small><b></b><span></span></div>
+
+<script src="js/sonido-datos.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mapas.js"></script>
+<script src="js/texturas.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/historia.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>
