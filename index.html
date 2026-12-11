@@ -35,7 +35,7 @@
     <li>Lleva hasta <b>3 objetos</b> y úsalos con <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>: goma, barrita, chicle, zapatillas y la llave del gimnasio. Las máquinas de chuches dan barritas.</li>
     <li>Con los 10 cuadernos se abren las dos <b>SALIDAS</b> de la planta baja. El final depende de tus errores.</li>
    </ul>
-   <p><kbd>W A S D</kbd> moverse · ratón o <kbd>Q</kbd> <kbd>E</kbd> girar · <kbd>Mayús</kbd> correr · <kbd>Espacio</kbd> usar · <kbd>M</kbd> mapa · <kbd>F</kbd> pantalla completa · <kbd>Esc</kbd> pausa</p>
+   <p><kbd>W A S D</kbd> moverse · ratón o <kbd>Q</kbd> <kbd>E</kbd> girar · <kbd>Mayús</kbd> correr · <kbd>Espacio</kbd> usar · <kbd>M</kbd> mapa · <kbd>F</kbd> pantalla completa · <kbd>−</kbd> <kbd>+</kbd> volumen · <kbd>Esc</kbd> pausa (único momento en que el ratón queda libre)</p>
    <button class="back">Volver</button>
   </div>
   <div id="pCast" class="panel" hidden><h2>Personajes</h2><div class="cast" id="cast"></div><button class="back">Volver</button></div>
@@ -103,13 +103,16 @@
   </div>
  </div>
  <div class="ov dim" id="pause" hidden><div class="card">
-  <h2>Pausa</h2><p>El Director también espera.</p>
+  <h2>Pausa</h2><p>El Director también espera. El ratón solo queda libre aquí.</p>
+  <div class="row"><label for="pVol">Volumen</label><input type="range" id="pVol" min="0" max="1" step="0.05"></div>
+  <div class="row"><label for="pMus">Música</label><input type="range" id="pMus" min="0" max="1" step="0.05"></div>
   <button class="back" id="bResume">Continuar</button><button class="back" id="bQuit">Menú principal</button>
  </div></div>
+ <div class="ov dim" id="captura" hidden><button class="card capt" id="bCapt"><h2>Haz clic para seguir</h2><p>El juego captura el ratón mientras juegas. Para soltarlo, pausa con <kbd>Esc</kbd>.</p></button></div>
  <div class="ov" id="quiz" hidden><form class="paper" id="qf" autocomplete="off">
   <h3 id="qh"></h3><div class="q" id="qq"></div>
   <input id="ans" inputmode="numeric" aria-label="Respuesta"><button>Entregar</button>
-  <div class="tbar"><i id="qt"></i></div><div class="marks" id="qm"></div>
+  <div class="tbar"><i id="qt"></i></div><div class="marks" id="qm"></div><p class="pista">Escribe el número y pulsa Enter.</p>
  </form></div>
  <div class="ov dim" id="end" hidden><div class="card">
   <h2 id="eh"></h2><p id="ep"></p><p class="stats" id="eStats"></p><ul id="eLog"></ul>

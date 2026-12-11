@@ -108,3 +108,9 @@ input[type=range]{width:200px;accent-color:var(--chalk);height:32px}
 #quiz.sorpresa .paper button{color:#ecebe1;border-color:#ecebe1}
 .carga{color:var(--dim);font-size:15px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){#introCard.entra,#toast.ver{animation:none}#toast.ver{transform:translate(-50%,0)}}
+
+.capt{background:none;border:2px dashed #ecebe188;border-radius:16px;padding:22px 30px;cursor:pointer}
+.capt:hover,.capt:focus-visible{border-color:var(--chalk);outline:none}
+#pause .row{justify-content:center}#pause .row label{width:auto;min-width:80px;text-align:right}
+.paper .pista{margin:4px 0 0;font-size:15px;color:#5a6680}
+#quiz.sorpresa .paper .pista{color:#a9b8ac}

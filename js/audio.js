@@ -2,7 +2,8 @@
 const Sonido = (() => {
   let ac = null, master, bSfx, bMus, bAmb, listo = false, plantaOyente = 0;
   const buf = {}, loops = {};
-  let volGeneral = .8, volMusica = .6;
+  let volGeneral = .5, volMusica = .4;
+  const TOPE = .45, TOPE_MUS = .7; // el 100 % del control ya es un volumen moderado
 
   function iniciar() {
     if (ac) { ac.resume(); return; }
@@ -23,8 +24,8 @@ const Sonido = (() => {
   }
   function aplicarVolumen() {
     if (!ac) return;
-    master.gain.value = volGeneral;
-    bMus.gain.value = volMusica;
+    master.gain.value = volGeneral * TOPE;
+    bMus.gain.value = volMusica * TOPE_MUS;
   }
   function volumen(g, m) { if (g != null) volGeneral = g; if (m != null) volMusica = m; aplicarVolumen(); }
 

@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const cv = $('scr'), ctx = cv.getContext('2d'), hc = $('hc'), hx = hc.getContext('2d');
 
 /* ---------- opciones ---------- */
-const opt = {sens: 1, vol: .8, mus: .6, dif: 1, fs: 1, cal: 0};
+const opt = {sens: 1, vol: .5, mus: .4, dif: 1, fs: 1, cal: 0};
 try { Object.assign(opt, JSON.parse(localStorage.getItem('compas-opt') || '{}')); } catch (e) {}
 const guardarOpt = () => { try { localStorage.setItem('compas-opt', JSON.stringify(opt)); } catch (e) {} };
 let mejor = null; try { mejor = +localStorage.getItem('compas-best') || null; } catch (e) {}
@@ -73,7 +73,16 @@ const enFs = () => !!document.fullscreenElement;
 function fsOn() { try { const p = document.documentElement.requestFullscreen?.(); p && p.catch && p.catch(() => {}); } catch (e) {} }
 function fsCambiar() { if (enFs()) { try { document.exitFullscreen(); } catch (e) {} } else fsOn(); }
 const tactil = () => matchMedia('(pointer:coarse)').matches;
-function bloquear() { if (tactil()) return; try { const p = cv.requestPointerLock(); p && p.catch && p.catch(() => {}); } catch (e) {} }
+// El ratón solo se suelta en la pausa: si se pierde la captura durante la partida, el juego se pausa,
+// y para seguir hay que volver a capturarlo. Si el navegador no permite capturarlo, se juega arrastrando.
+let sinBloqueo = false, clicCaptura = false;
+function sinCaptura() { if (st !== 'captura' || !clicCaptura) return; sinBloqueo = true; $('captura').hidden = true; st = 'play'; decir('Este navegador no deja capturar el ratón: arrastra para girar.', 4); }
+function bloquear() { if (tactil() || sinBloqueo) return; try { const p = cv.requestPointerLock(); p && p.catch && p.catch(sinCaptura); } catch (e) { sinCaptura(); } }
+function capturar() {
+  if (tactil() || sinBloqueo || document.pointerLockElement === cv) { $('captura').hidden = true; st = 'play'; return; }
+  st = 'captura'; teclas = {}; clicCaptura = false; $('captura').hidden = false; bloquear();
+}
+document.addEventListener('pointerlockerror', sinCaptura);
 function soltar() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
 
 /* ---------- menú ---------- */
@@ -95,8 +104,8 @@ for (const [c, n, d] of FICHAS) {
 let castT = 0; setInterval(() => { if ($('pCast').hidden) return; castT++; let i = 0; for (const k of $('cast').querySelectorAll('canvas')) { const c = FICHAS[i++][0]; const im = Array.isArray(c[0]) ? c[(castT >> 2) % 4][castT % 4] : Array.isArray(c) ? c[castT % 4] : c; const g = k.getContext('2d'); g.clearRect(0, 0, k.width, k.height); g.drawImage(im, 0, 0); } }, 220);
 $('oSens').value = opt.sens; $('oVol').value = opt.vol; $('oMus').value = opt.mus;
 $('oSens').oninput = e => { opt.sens = +e.target.value; guardarOpt(); };
-$('oVol').oninput = e => { opt.vol = +e.target.value; guardarOpt(); Sonido.volumen(opt.vol, null); Sonido.sfx('clic'); };
-$('oMus').oninput = e => { opt.mus = +e.target.value; guardarOpt(); Sonido.volumen(null, opt.mus); };
+$('oVol').oninput = e => { ponerVolumen(+e.target.value, null); Sonido.sfx('clic'); };
+$('oMus').oninput = e => ponerVolumen(null, +e.target.value);
 function seg(id, k, cb) { const g = $(id), pintar = () => { for (const b of g.children) b.setAttribute('aria-pressed', String(+b.dataset.v === +opt[k])); };
   for (const b of g.children) b.onclick = () => { opt[k] = +b.dataset.v; guardarOpt(); pintar(); cb && cb(); Sonido.sfx('clic', {vol: .5}); }; pintar(); }
 seg('oDif', 'dif'); seg('oFs', 'fs'); seg('oCal', 'cal', medir);
@@ -104,7 +113,7 @@ function musicaMenu() { Sonido.iniciar(); Sonido.nivel('musica_menu', .8, 'mus')
 document.addEventListener('pointerdown', () => { if (st === 'menu') musicaMenu(); }, {once: false});
 document.addEventListener('sonido-listo', () => { if (st === 'menu') Sonido.nivel('musica_menu', .8, 'mus'); });
 function alMenu() {
-  st = 'menu'; soltar(); for (const o of ['pause', 'end', 'quiz', 'intro']) $(o).hidden = true; $('game').hidden = true; $('menu').hidden = false; panel('pMain');
+  st = 'menu'; soltar(); for (const o of ['pause', 'end', 'quiz', 'intro', 'captura']) $(o).hidden = true; $('game').hidden = true; $('menu').hidden = false; panel('pMain');
   Sonido.silenciarTodo(); Sonido.nivel('musica_menu', .8, 'mus');
 }
 $('bQuit').onclick = alMenu; $('bQuit2').onclick = alMenu;
@@ -129,16 +138,20 @@ $('bHist').onclick = () => { musicaMenu(); verIntro(null); };
 function empezar() {
   Sonido.iniciar(); Sonido.nivel('musica_menu', 0, 'mus');
   if (opt.fs && !enFs()) fsOn();
-  reiniciar(); for (const o of ['pause', 'end', 'quiz', 'intro']) $(o).hidden = true; $('menu').hidden = true; $('game').hidden = false; st = 'play'; medir(); bloquear();
+  reiniciar(); for (const o of ['pause', 'end', 'quiz', 'intro', 'captura']) $(o).hidden = true; $('menu').hidden = true; $('game').hidden = false; medir(); dibujar(); capturar();
   Sonido.nivel('zumbido', .5, 'amb');
   decir(tactil() ? 'Estás en la biblioteca. Busca 10 cuadernos rojos. Arrastra para girar.' : 'Estás en la biblioteca. Busca 10 cuadernos rojos. M abre el mapa.', 4.5);
 }
 $('bPlay').onclick = () => { let visto = false; try { visto = !!localStorage.getItem('compas-intro'); } catch (e) {} Sonido.iniciar(); if (visto) empezar(); else verIntro(empezar); };
 $('again').onclick = empezar;
-function pausa() { if (st !== 'play') return; st = 'pause'; teclas = {}; soltar(); $('pause').hidden = false; $('bResume').focus(); Sonido.silenciarTodo(); }
-function seguir() { if (st !== 'pause') return; $('pause').hidden = true; st = 'play'; bloquear(); }
+function pausa() { if (st !== 'play' && st !== 'captura') return; st = 'pause'; teclas = {}; soltar(); $('captura').hidden = true; $('pause').hidden = false; $('pVol').value = opt.vol; $('pMus').value = opt.mus; $('bResume').focus(); Sonido.silenciarTodo(); }
+function seguir() { if (st !== 'pause') return; $('pause').hidden = true; clicCaptura = true; capturar(); }
 $('bPause').onclick = pausa; $('bResume').onclick = seguir; $('bFs').onclick = fsCambiar; $('bMap').onclick = () => { mapa = !mapa; };
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && st === 'play') pausa(); });
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === cv) { if (st === 'captura') { $('captura').hidden = true; st = 'play'; } }
+  else if (st === 'play' && !sinBloqueo) pausa();
+});
+$('captura').addEventListener('click', () => { clicCaptura = true; bloquear(); });
 
 /* ---------- problemas ---------- */
 function problema(L) {
@@ -148,7 +161,7 @@ function problema(L) {
   a = r(9) + 1; b = r(9) + 1; c = r(a * b - 1); return Math.random() < .5 ? [a + ' × ' + b + ' − ' + c + ' =', a * b - c] : [a + ' × ' + b + ' + ' + c + ' =', a * b + c];
 }
 function abrirQuiz(nota, sorpresa) {
-  st = 'quiz'; teclas = {}; soltar();
+  st = 'quiz'; teclas = {};
   const n = sorpresa ? 1 : 3, t = sorpresa ? 8 : 12;
   quiz = {nota, sorpresa, i: 0, n, t0: t, t, m: '', p: Array.from({length: n}, () => problema(sorpresa ? Math.max(3, col) : col))};
   $('quiz').hidden = false; $('quiz').classList.toggle('sorpresa', !!sorpresa);
@@ -164,7 +177,7 @@ function responder(v) {
   const q = quiz;
   if (!q.sorpresa) { const L = FL[P.f].notas; L.splice(L.indexOf(q.nota), 1); col++; }
   setTimeout(() => {
-    if (st !== 'quiz') return; $('quiz').hidden = true; st = 'play'; quiz = null; hud(); bloquear();
+    if (st !== 'quiz') return; $('quiz').hidden = true; quiz = null; hud(); capturar();
     const fallos = (q.m.match(/✗/g) || []).length;
     if (q.sorpresa) {
       if (fallos) { oir(P.x, P.y, P.f, 999); decir('Respuesta equivocada. Pizarrín chirría y el Director lo ha oído.', 3); }
@@ -365,7 +378,7 @@ function director(dt) {
   }
   if ((D.ph | 0) !== (D.u | 0)) { D.u = D.ph; Sonido.sfx('compas', {x: D.x, y: D.y, planta: D.f, vol: .5}); }
   D.tic -= dt;
-  if (D.tic <= 0) { D.tic = Math.max(.22, .85 - .14 * vel); D.tt = !D.tt; Sonido.sfx(D.tt ? 'tic' : 'tac', {x: D.x, y: D.y, planta: D.f, vol: 1.1}); }
+  if (D.tic <= 0) { D.tic = Math.max(.22, .85 - .14 * vel); D.tt = !D.tt; Sonido.sfx(D.tt ? 'tic' : 'tac', {x: D.x, y: D.y, planta: D.f, vol: .7}); }
   luz = D.f === P.f && d < 5 && Math.random() < .08 ? .55 : 1;
   if (D.f === P.f && d < .5) terminar(false);
 }
@@ -507,7 +520,21 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { teclas[e.code] = false; });
 addEventListener('blur', () => { teclas = {}; pausa(); });
-cv.addEventListener('click', () => { if (st === 'play' && !document.pointerLockElement) bloquear(); });
+cv.addEventListener('click', () => { if ((st === 'play' || st === 'captura') && !document.pointerLockElement) { clicCaptura = true; bloquear(); } });
+// Volumen: en Opciones, en la pausa y con las teclas − y + durante la partida.
+function ponerVolumen(v, m) {
+  if (v != null) opt.vol = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20;
+  if (m != null) opt.mus = Math.round(Math.max(0, Math.min(1, m)) * 20) / 20;
+  guardarOpt(); Sonido.volumen(opt.vol, opt.mus);
+  for (const [a, b] of [['oVol', 'pVol'], ['oMus', 'pMus']]) { $(a).value = a === 'oVol' ? opt.vol : opt.mus; $(b).value = $(a).value; }
+}
+$('pVol').oninput = e => { ponerVolumen(+e.target.value, null); Sonido.sfx('clic'); };
+$('pMus').oninput = e => ponerVolumen(null, +e.target.value);
+addEventListener('keydown', e => {
+  if (st !== 'play' && st !== 'pause') return;
+  const k = e.code === 'Minus' || e.code === 'NumpadSubtract' ? -1 : e.code === 'Equal' || e.code === 'NumpadAdd' ? 1 : 0;
+  if (!k) return; e.preventDefault(); ponerVolumen(opt.vol + k * .1, null); Sonido.sfx('clic'); if (st === 'play') decir('Volumen ' + Math.round(opt.vol * 100) + ' %', 1.2);
+});
 addEventListener('mousemove', e => { if (st === 'play' && document.pointerLockElement === cv) P.a += e.movementX * .0026 * opt.sens; });
 let arrastre = null;
 cv.addEventListener('pointerdown', e => { if (document.pointerLockElement !== cv) arrastre = e.clientX; });
